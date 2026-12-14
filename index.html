@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Desmos</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+  #calculator {
+    position: fixed; top: 0; left: 0; width: 100%;
+    height: 100vh; height: 100dvh;
+  }
+  #msg {
+    display: none; padding: 16px; text-align: center;
+    font: 16px -apple-system, "Segoe UI", sans-serif;
+  }
+</style>
+</head>
+<body>
+<div id="calculator"></div>
+<div id="msg">Couldn't load Desmos. Check your internet connection, or desmos.com may be blocked on this network.</div>
+
+<script src="https://www.desmos.com/api/v1.11/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"></script>
+<script>
+  var KEY = "desmos-watch-state";
+
+  if (!window.Desmos) {
+    document.getElementById("calculator").style.display = "none";
+    document.getElementById("msg").style.display = "block";
+  } else {
+    var calc = Desmos.GraphingCalculator(document.getElementById("calculator"), {
+      border: false,
+      pasteGraphLink: true
+    });
+
+    // Restore the last graph
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved) calc.setState(JSON.parse(saved));
+    } catch (e) {}
+
+    // Save the graph whenever it changes
+    var timer;
+    calc.observeEvent("change", function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        try { localStorage.setItem(KEY, JSON.stringify(calc.getState())); } catch (e) {}
+      }, 500);
+    });
+  }
+</script>
+</body>
+</html>
